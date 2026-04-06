@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "Kpf7RZ5Ga3jjjzZuKGfP2"
+uri = "file://artifacts/karaoke-app/assets/images/icon.png"
+type = "image"
+title = "karaoke microphone icon"
