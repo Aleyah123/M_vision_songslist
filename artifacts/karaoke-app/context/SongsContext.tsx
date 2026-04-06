@@ -40,7 +40,6 @@ function fuzzyMatch(text: string, query: string): boolean {
   if (!query) return true;
   const lText = text.toLowerCase();
   const lQuery = query.toLowerCase();
-  // Exact substring match first (fast path)
   if (lText.includes(lQuery)) return true;
   // Character sequence fuzzy match
   let qi = 0;
@@ -48,6 +47,30 @@ function fuzzyMatch(text: string, query: string): boolean {
     if (lText[i] === lQuery[qi]) qi++;
   }
   return qi === lQuery.length;
+}
+
+/**
+ * Lower score = more relevant.
+ * 0 = title starts with query
+ * 1 = a word in the title starts with query
+ * 2 = title contains query anywhere
+ * 3 = artist starts with query
+ * 4 = a word in the artist starts with query
+ * 5 = artist contains query anywhere
+ * 6 = fuzzy-only match
+ */
+function relevanceScore(song: Song, q: string): number {
+  const lq = q.toLowerCase();
+  const lt = song.title.toLowerCase();
+  const la = song.artist.toLowerCase();
+
+  if (lt.startsWith(lq)) return 0;
+  if (lt.split(/\s+/).some((w) => w.startsWith(lq))) return 1;
+  if (lt.includes(lq)) return 2;
+  if (la.startsWith(lq)) return 3;
+  if (la.split(/\s+/).some((w) => w.startsWith(lq))) return 4;
+  if (la.includes(lq)) return 5;
+  return 6;
 }
 
 export function SongsProvider({ children }: { children: React.ReactNode }) {
@@ -68,11 +91,19 @@ export function SongsProvider({ children }: { children: React.ReactNode }) {
       songs = songs.filter((s) => activeFilters.includes(s.type as SongType));
     }
 
-    if (searchQuery.trim()) {
-      const q = searchQuery.trim();
+    const q = searchQuery.trim();
+    if (q) {
       songs = songs.filter(
         (s) => fuzzyMatch(s.title, q) || fuzzyMatch(s.artist, q)
       );
+      // Sort by relevance: title-starts-with first, then word-match, then contains, etc.
+      songs = [...songs].sort((a, b) => {
+        const sa = relevanceScore(a, q);
+        const sb = relevanceScore(b, q);
+        if (sa !== sb) return sa - sb;
+        // Within the same relevance tier, sort alphabetically by title
+        return a.title.localeCompare(b.title);
+      });
     }
 
     return songs;
