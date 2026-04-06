@@ -5,6 +5,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
+import { Appearance, useColorScheme } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export type ThemeMode = "system" | "light" | "dark";
@@ -18,6 +19,7 @@ interface Settings {
 interface SettingsContextType {
   settings: Settings;
   updateSettings: (partial: Partial<Settings>) => void;
+  effectiveScheme: "light" | "dark";
 }
 
 const SETTINGS_KEY = "@karaoke_settings";
@@ -27,16 +29,30 @@ const DEFAULT_SETTINGS: Settings = {
   colorTheme: "purple",
 };
 
-const SettingsContext = createContext<SettingsContextType | null>(null);
+export const SettingsContext = createContext<SettingsContextType | null>(null);
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const systemScheme = useColorScheme();
+
+  const effectiveScheme: "light" | "dark" =
+    settings.themeMode === "light"
+      ? "light"
+      : settings.themeMode === "dark"
+      ? "dark"
+      : (systemScheme ?? "light");
 
   useEffect(() => {
     AsyncStorage.getItem(SETTINGS_KEY).then((val) => {
       if (val) {
         try {
-          setSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(val) });
+          const parsed = { ...DEFAULT_SETTINGS, ...JSON.parse(val) };
+          setSettings(parsed);
+          if (parsed.themeMode !== "system") {
+            Appearance.setColorScheme(parsed.themeMode);
+          } else {
+            Appearance.setColorScheme(null);
+          }
         } catch {}
       }
     });
@@ -46,12 +62,19 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     setSettings((prev) => {
       const next = { ...prev, ...partial };
       AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+      if (partial.themeMode !== undefined) {
+        if (partial.themeMode === "light" || partial.themeMode === "dark") {
+          Appearance.setColorScheme(partial.themeMode);
+        } else {
+          Appearance.setColorScheme(null);
+        }
+      }
       return next;
     });
   }, []);
 
   return (
-    <SettingsContext.Provider value={{ settings, updateSettings }}>
+    <SettingsContext.Provider value={{ settings, updateSettings, effectiveScheme }}>
       {children}
     </SettingsContext.Provider>
   );
