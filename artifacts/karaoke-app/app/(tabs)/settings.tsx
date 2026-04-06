@@ -150,18 +150,21 @@ export default function SettingsScreen() {
             ABOUT
           </Text>
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <View style={styles.row}>
-              <View style={styles.rowLeft}>
-                <Feather name="info" size={18} color={colors.mutedForeground} />
-                <Text style={[styles.rowLabel, { color: colors.foreground, fontFamily: "Inter_500Medium" }]}>
-                  App Name
+            {/* App identity banner */}
+            <View style={[styles.aboutBanner, { backgroundColor: colors.primary + "12" }]}>
+              <Feather name="mic" size={28} color={colors.primary} />
+              <View style={styles.aboutBannerText}>
+                <Text style={[styles.aboutAppName, { color: colors.foreground, fontFamily: "Inter_700Bold" }]}>
+                  Megavision Karaoke
+                </Text>
+                <Text style={[styles.aboutTagline, { color: colors.mutedForeground, fontFamily: "Inter_400Regular" }]}>
+                  Your karaoke companion
                 </Text>
               </View>
-              <Text style={[styles.rowValue, { color: colors.mutedForeground, fontFamily: "Inter_400Regular" }]}>
-                Megavision Karaoke
-              </Text>
             </View>
+
             <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
             <View style={styles.row}>
               <View style={styles.rowLeft}>
                 <Feather name="tag" size={18} color={colors.mutedForeground} />
@@ -172,6 +175,36 @@ export default function SettingsScreen() {
               <Text style={[styles.rowValue, { color: colors.mutedForeground, fontFamily: "Inter_400Regular" }]}>
                 1.0.0
               </Text>
+            </View>
+
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+            <View style={styles.row}>
+              <View style={styles.rowLeft}>
+                <Feather name="user" size={18} color={colors.mutedForeground} />
+                <Text style={[styles.rowLabel, { color: colors.foreground, fontFamily: "Inter_500Medium" }]}>
+                  Made by
+                </Text>
+              </View>
+              <Text style={[styles.rowValue, { color: colors.primary, fontFamily: "Inter_600SemiBold" }]}>
+                Inggan
+              </Text>
+            </View>
+
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+            <View style={styles.row}>
+              <View style={styles.rowLeft}>
+                <Feather name="gift" size={18} color={colors.mp3} />
+                <Text style={[styles.rowLabel, { color: colors.foreground, fontFamily: "Inter_500Medium" }]}>
+                  License
+                </Text>
+              </View>
+              <View style={[styles.freeBadge, { backgroundColor: colors.mp3 + "20" }]}>
+                <Text style={[styles.freeBadgeText, { color: colors.mp3, fontFamily: "Inter_600SemiBold" }]}>
+                  Free for all users
+                </Text>
+              </View>
             </View>
           </View>
         </View>
@@ -224,6 +257,30 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
     marginHorizontal: 16,
+  },
+  aboutBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+  },
+  aboutBannerText: {
+    gap: 2,
+  },
+  aboutAppName: {
+    fontSize: 17,
+  },
+  aboutTagline: {
+    fontSize: 13,
+  },
+  freeBadge: {
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 20,
+  },
+  freeBadgeText: {
+    fontSize: 13,
   },
   statRow: {
     flexDirection: "row",
